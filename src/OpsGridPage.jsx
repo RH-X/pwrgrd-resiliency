@@ -122,7 +122,8 @@ function sgBuildCalendar(nodeId, days = 60, scenario = "Baseline") {
   return out;
 }
 
-// Continue with rest of file as-is...
+// JS-converted continued below (rest of file follows same cleanup rules)...
+
 
 
 // DEV SELF-TESTS for upper visual
