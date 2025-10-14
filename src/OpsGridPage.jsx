@@ -146,8 +146,10 @@ if (typeof window !== "undefined") {
 }
 
 // ---------- Atoms ----------
-function SG_Chip({ label, tone }: { label: string; tone: SG_Status | "muted" }) {
-  const toneClasses: Record<string, string> = {
+function SG_Chip({ label, tone }) {
+
+  const toneClasses = {
+
     green: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
     yellow: "bg-amber-500/20 text-amber-300 border-amber-500/40",
     red: "bg-rose-500/20 text-rose-300 border-rose-500/40",
