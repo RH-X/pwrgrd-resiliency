@@ -8,36 +8,29 @@ import { MapPin } from "lucide-react";
 
 /********************
  * Upper visual slot (replace with your shared-canvas implementation)
- * How to swap in your visual:
- *   1) Paste the React component from your shared canvas here and rename it to `UpperExternalVisual`.
- *   2) Or set `window.__USGV_UPPER__ = YourComponent` at runtime and it will render automatically.
  ********************/
 function UpperExternalVisual() {
-  // Render the user's provided visual exactly, defined below as UpperSlimlineGridResilience
   return <UpperSlimlineGridResilience />;
 }
 
 /********************
- * Upper Slimline Visual (from user's prototype) — names prefixed to avoid collisions
+ * Upper Slimline Visual (JS-converted)
  ********************/
 const SG_DISCLAIMER = "Prototype — defense visualization only — synthetic data — no operational guidance";
 
-// Types (for clarity only; not used at runtime)
 // SG_Status = "green" | "yellow" | "red"
 // SG_NodeT = { id, name, type, x, y }
 // SG_LineT = { id, from, to }
 // SG_BaselineSummary = { nodeId, criticalOutageCount, minimalCutSet }
 // SG_DaySummary = { dateISO, nodeId, criticalOutageCount, status, minimalCutSet, outages }
 
-
-
-function sgRiskStatus(baseline: number, today: number): SG_Status {
+function sgRiskStatus(baseline, today) {
   if (today >= baseline) return "green";
   if (today >= Math.ceil(0.5 * baseline)) return "yellow";
   return "red";
 }
 
-function sgMulberry32(a: number) {
+function sgMulberry32(a) {
   return function () {
     let t = (a += 0x6d2b79f5);
     t = Math.imul(t ^ (t >>> 15), t | 1);
@@ -46,8 +39,7 @@ function sgMulberry32(a: number) {
   };
 }
 
-// ---------- Tiny synthetic grid ----------
-const SG_NODES: SG_NodeT[] = [
+const SG_NODES = [
   { id: "L1", name: "Base Alpha (Load)", type: "load", x: 120, y: 220 },
   { id: "L2", name: "Base Bravo (Load)", type: "load", x: 380, y: 120 },
   { id: "L3", name: "Base Charlie (Load)", type: "load", x: 520, y: 260 },
@@ -60,7 +52,7 @@ const SG_NODES: SG_NodeT[] = [
   { id: "G2", name: "Gen Plant 2", type: "gen", x: 600, y: 340 },
 ];
 
-const SG_LINES: SG_LineT[] = [
+const SG_LINES = [
   { id: "E1", from: "G1", to: "S1" },
   { id: "E2", from: "S1", to: "L1" },
   { id: "E3", from: "S1", to: "S2" },
@@ -73,7 +65,7 @@ const SG_LINES: SG_LineT[] = [
   { id: "E10", from: "S1", to: "L4" },
 ];
 
-const SG_BASELINES: SG_BaselineSummary[] = [
+const SG_BASELINES = [
   { nodeId: "L1", criticalOutageCount: 3, minimalCutSet: ["E1", "E2", "E10"] },
   { nodeId: "L2", criticalOutageCount: 2, minimalCutSet: ["E3", "E4"] },
   { nodeId: "L3", criticalOutageCount: 3, minimalCutSet: ["E5", "E6", "E9"] },
@@ -83,23 +75,20 @@ const SG_BASELINES: SG_BaselineSummary[] = [
 
 const SG_LOAD_NODE_IDS = SG_BASELINES.map((b) => b.nodeId);
 
-function sgBuildCalendar(
-  nodeId: string,
-  days = 60,
-  scenario: "Baseline" | "Maintenance Squeeze" | "Storm Week" = "Baseline"
-): SG_DaySummary[] {
-  const baseline = SG_BASELINES.find((b) => b.nodeId === nodeId)!;
+function sgBuildCalendar(nodeId, days = 60, scenario = "Baseline") {
+  const baseline = SG_BASELINES.find((b) => b.nodeId === nodeId);
   const seed = nodeId.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
   const rand = sgMulberry32(seed);
   const today = new Date();
   today.setHours(12, 0, 0, 0);
-  const out: SG_DaySummary[] = [];
+  const out = [];
+
   for (let i = 0; i < days; i++) {
     const d = new Date(today);
     d.setDate(today.getDate() + i);
-    // scenario-driven knobs
+
     let plannedP = 0.25,
-      actualP = 0.12; // Baseline
+      actualP = 0.12;
     if (scenario === "Maintenance Squeeze") {
       plannedP = 0.45;
       actualP = 0.1;
@@ -108,6 +97,7 @@ function sgBuildCalendar(
       plannedP = 0.2;
       actualP = 0.28;
     }
+
     const planned = rand() < plannedP;
     const actual = rand() < actualP;
     const reduction = (planned ? 1 : 0) + (actual ? 1 : 0);
@@ -115,6 +105,7 @@ function sgBuildCalendar(
     const mset = [...baseline.minimalCutSet];
     const rotate = Math.floor(rand() * mset.length);
     const rotated = [...mset.slice(rotate), ...mset.slice(0, rotate)];
+
     out.push({
       dateISO: d.toISOString().slice(0, 10),
       nodeId,
@@ -122,13 +113,17 @@ function sgBuildCalendar(
       status: sgRiskStatus(baseline.criticalOutageCount, todayCount),
       minimalCutSet: rotated,
       outages: [
-        ...(planned ? [{ id: `P-${i}`, kind: "planned" as const, componentId: rotated[0] }] : []),
-        ...(actual ? [{ id: `A-${i}`, kind: "actual" as const, componentId: rotated[1] ?? rotated[0] }] : []),
+        ...(planned ? [{ id: `P-${i}`, kind: "planned", componentId: rotated[0] }] : []),
+        ...(actual ? [{ id: `A-${i}`, kind: "actual", componentId: rotated[1] || rotated[0] }] : []),
       ],
     });
   }
+
   return out;
 }
+
+// Continue with rest of file as-is...
+
 
 // DEV SELF-TESTS for upper visual
 if (typeof window !== "undefined") {
