@@ -22,21 +22,14 @@ function UpperExternalVisual() {
  ********************/
 const SG_DISCLAIMER = "Prototype — defense visualization only — synthetic data — no operational guidance";
 
-type SG_Status = "green" | "yellow" | "red";
+// Types (for clarity only; not used at runtime)
+// SG_Status = "green" | "yellow" | "red"
+// SG_NodeT = { id, name, type, x, y }
+// SG_LineT = { id, from, to }
+// SG_BaselineSummary = { nodeId, criticalOutageCount, minimalCutSet }
+// SG_DaySummary = { dateISO, nodeId, criticalOutageCount, status, minimalCutSet, outages }
 
-type SG_NodeT = { id: string; name: string; type: "load" | "gen" | "sub"; x: number; y: number };
-type SG_LineT = { id: string; from: string; to: string };
-
-type SG_BaselineSummary = { nodeId: string; criticalOutageCount: number; minimalCutSet: string[] };
-
-type SG_DaySummary = {
-  dateISO: string;
-  nodeId: string;
-  criticalOutageCount: number;
-  status: SG_Status;
-  minimalCutSet: string[];
-  outages: { id: string; kind: "planned" | "actual"; componentId: string }[];
-};
+}
 
 function sgRiskStatus(baseline: number, today: number): SG_Status {
   if (today >= baseline) return "green";
