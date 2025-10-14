@@ -29,7 +29,7 @@ const SG_DISCLAIMER = "Prototype — defense visualization only — synthetic da
 // SG_BaselineSummary = { nodeId, criticalOutageCount, minimalCutSet }
 // SG_DaySummary = { dateISO, nodeId, criticalOutageCount, status, minimalCutSet, outages }
 
-}
+
 
 function sgRiskStatus(baseline: number, today: number): SG_Status {
   if (today >= baseline) return "green";
